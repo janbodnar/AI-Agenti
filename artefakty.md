@@ -1,6 +1,6 @@
 # Claude artefakty: čo vieme zhotoviť a ako ich vyskúšať
 
-*Verzia 1.1 · stav k novembru 2026. Nástroje sa menia rýchlo; pred  
+*Verzia 1.2 · stav k decembru 2026. Nástroje sa menia rýchlo; pred  
 nasadením si overte aktuálnu dokumentáciu.*  
 
 https://claude.ai/share/80e916c6-2825-464c-af5e-61f1725efe53
@@ -9,10 +9,10 @@ https://claude.ai/share/80e916c6-2825-464c-af5e-61f1725efe53
 
 Claude dokáže okrem textu vytvoriť aj **artefakt** – samostatný výstup,  
 ktorý sa otvorí vedľa konverzácie v samostatnom paneli. Môže to byť  
-dokument, prezentácia, návrh obrazovky, dashboard, diagram alebo malá  
-interaktívna aplikácia. Artefakt nie je len kód na kopírovanie: Claude  
-ho vie upravovať, vy ho vidíte ako živý náhľad a môžete ho zdieľať  
-odkazom.  
+dokument, prezentácia, tabuľka, návrh obrazovky, dashboard, diagram  
+alebo malá interaktívna aplikácia. Artefakt nie je len kód na  
+kopírovanie: Claude ho vie upravovať, vy ho vidíte ako živý náhľad  
+a môžete ho zdieľať odkazom.  
 
 Typické použitie: potrebujete rýchly nástroj, vizualizáciu alebo  
 podklad pre kolegov, ale nechcete zakladať projekt, inštalovať  
@@ -31,16 +31,19 @@ flowchart LR
     C --> D[Živý náhľad<br>v paneli]
     D --> E[Úpravy<br>ďalšími promptmi]
     E --> D
-    D --> F[Export<br>PDF, Word, PowerPoint]
+    D --> F[Export<br>PDF, Word, PowerPoint, Excel]
     D --> G[Zdieľanie<br>odkazom]
+    D --> H[Aplikácia<br>v počítači]
 ```
 
-V roku 2026 sa artefakty výrazne rozšírili. Okrem voľných  
-artefaktov (HTML, React, SVG, Mermaid) vznikli **šablóny** na  
-dokumenty, prezentácie a návrhy, artefakty si vedia **pamätať dáta**,  
-**volať Claude** a **čítať údaje z pripojených aplikácií**. Všetko,  
-čo vytvoríte, nájdete na jednom mieste v karte **Artifacts** v bočnom  
-paneli.  
+V roku 2026 sa artefakty výrazne rozšírili. Okrem voľných artefaktov  
+(HTML, React, SVG, Mermaid) vznikli **šablóny** na dokumenty,  
+prezentácie, tabuľky, tabule na nápady, návrhy a dashboardy. Artefakty  
+si vedia **pamätať dáta**, **volať Claude** a **čítať údaje  
+z pripojených aplikácií**. V Claude Desktop ich môžete aj  
+**nainštalovať ako aplikáciu**. Všetko, čo vytvoríte, nájdete na  
+jednom mieste v karte **Artifacts** v bočnom paneli alebo na adrese  
+claude.ai/artifacts.  
 
 ## 2. Ako artefakt funguje
 
@@ -49,28 +52,47 @@ Claude zvyčajne viac ako 15 riadkov), samostatný a pravdepodobne ho
 budete ďalej upravovať alebo zdieľať. O artefakt môžete aj priamo  
 požiadať: „vytvor artefakt…“.  
 
-### 2.1 Šablóny: dokumenty, prezentácie, návrhy
+Artefakty potrebujú zapnutú funkciu **Create and edit files** (predtým  
+*Code execution and file creation*). Nájdete ju v Settings >  
+Capabilities, na plánoch Team a Enterprise v Organization settings >  
+Capabilities.  
+
+### 2.1 Šablóny: dokumenty, prezentácie, tabuľky, návrhy
 
 Šablóna (template) je hotový typ artefaktu s vlastným editorom.  
 Artefakt v šablóne môžete upravovať priamo myšou a klávesnicou,  
-nielen promptmi, a exportovať do bežných formátov.  
+nielen promptmi, a väčšinu z nich exportovať do bežných formátov.  
 
 | Šablóna | Na čo slúži | Export |  
 |---|---|---|  
 | Docs | spoločné dokumenty | Word, PDF, Markdown, Google Docs |  
 | Slides | prezentácie | PowerPoint, PDF, Google Slides |  
 | Design | návrhy, prototypy, letáky | .zip, PDF, PowerPoint, HTML |  
-| Dashboards (beta) | grafy z dát a aplikácií | – |  
+| Data | dashboardy a dátové príbehy | – |  
+| Sheets (beta) | tabuľky so vzorcami | Excel (.xlsx), CSV |  
+| Whiteboards (beta) | spoločná tabuľa na nápady | – |  
 | Motion (beta) | animované vysvetlenia | MP4 |  
+
+Šablóna Data sa predtým volala Dashboards. Vie čerpať z dátového skladu  
+(napríklad BigQuery alebo Snowflake) alebo z pripojených aplikácií  
+a pri každom grafe ukáže dotaz a čas poslednej aktualizácie.  
+
+Šablóny Design a Slides vedia použiť váš **dizajnový systém** (farby,  
+písma, komponenty), takže nové návrhy majú jednotný vzhľad.  
 
 Šablónu zvolíte tromi spôsobmi: požiadate o ňu v chate („sprav z toho  
 prezentáciu“), kliknete na **Output** v poli na písanie správy a  
 vyberiete šablónu, alebo ju vyberiete v karte **Artifacts**.  
 
-> **Pozor:** Docs, Slides a Design sú dostupné na všetkých plánoch.  
-> Dashboards je v beta verzii na platených plánoch, Motion len na  
-> plánoch Team a Enterprise. Na pláne Enterprise niektoré šablóny  
-> zapína vlastník organizácie.  
+> **Pozor:** Docs, Slides a Design sú dostupné na všetkých plánoch  
+> vrátane Free. Data, Sheets a Whiteboards vyžadujú platený plán (Pro,  
+> Max, Ultra, Team, Enterprise), Motion je len na plánoch Team  
+> a Enterprise. Na pláne Enterprise niektoré šablóny najprv zapína  
+> vlastník organizácie.  
+
+> **Pozor:** Samostatná stránka Claude Design (claude.ai/design) sa  
+> zatvára 14. decembra 2026. Ak tam máte projekty alebo dizajnové  
+> systémy, presuňte ich do Claude ešte pred týmto dátumom.  
 
 ### 2.2 Voľné artefakty: formáty
 
@@ -86,9 +108,9 @@ Keď nepotrebujete šablónu, Claude zvolí formát podľa obsahu:
 | ukážka kódu | Python, SQL a iné | kód so zvýraznením |  
 
 Kód v Pythone sa v artefakte iba zobrazí, nespustí. Spustiť ho vie  
-Claude vo svojom cloudovom prostredí, ak máte zapnutú funkciu na  
-vytváranie súborov. Výsledok, napríklad graf ako  
-obrázok alebo tabuľku v Exceli, vám potom dá na stiahnutie.  
+Claude vo svojom cloudovom prostredí, ak máte zapnutú funkciu  
+**Create and edit files**. Výsledok, napríklad graf ako obrázok alebo  
+tabuľku v Exceli, vám potom dá na stiahnutie.  
 
 Voľný artefakt je **single-file** (jednosúborový): všetko je v jednom  
 súbore bez build kroku, teda bez prekladu a balenia kódu. Knižnice  
@@ -99,26 +121,19 @@ CDN (siete serverov, ktoré knižnice rozdávajú).
 > („použi React a Tailwind“). Inak Claude zvolí najjednoduchší  
 > variant, často čisté HTML.  
 
-### 2.3 Staršie artefakty (legacy)
-
-Artefakty vytvorené v chate pred 16. septembrom 2026 sú tzv.  
-**legacy artefakty**. Naďalej fungujú, dajú sa publikovať a zdieľať,  
-ale nové v tomto režime už nevytvoríte. Majú niekoľko odlišností:  
-zdieľajú sa tlačidlom **Publish**, ukladanie dát funguje až po  
-publikovaní a zrušenie publikovania uložené dáta natrvalo zmaže.  
-
-### 2.4 Kde artefakty vznikajú
+### 2.3 Kde artefakty vznikajú
 
 | Prostredie | Čo tam urobíte |  
 |---|---|  
 | web a Claude Desktop | vytvoriť, upraviť, zdieľať, šablóny |  
+| Claude Desktop (Mac, Windows) | nainštalovať artefakt ako aplikáciu |  
 | iOS a Android | vytvoriť, upraviť, prezerať v karte Artifacts |  
-| Claude Code | publikovať výstup relácie ako stránku |  
+| Claude Code | publikovať výstup relácie, `/design` |  
 
 Nastavenia zdieľania na mobile nezmeníte; použite web alebo Claude  
 Desktop.  
 
-### 2.5 Hranice artefaktu
+### 2.4 Hranice artefaktu
 
 Artefakt je jedna samostatná stránka. Nemá vlastný server (backend),  
 takže nemôže sám overovať používateľov ani mať viac podstránok. Pre  
@@ -127,8 +142,10 @@ nasadenie, napríklad podľa kapitoly `web-zaklady.md`.
 
 | Obmedzenie | Hodnota |  
 |---|---|  
-| ukladanie dát | 20 MB textu na artefakt |  
+| ukladanie dát | 100 MB alebo 25 000 záznamov na artefakt |  
+| nahrané súbory | 20 MB na súbor (SVG 2 MB), spolu 1 GB |  
 | veľkosť stránky (Claude Code) | najviac 16 MiB |  
+| zdrojový súbor (Claude Code) | .html, .htm alebo .md v UTF-8 |  
 | externé skripty (Claude Code) | len z piatich povolených CDN |  
 | externé obrázky (Claude Code) | blokované, vkladajú sa priamo |  
 | sťahovanie súborov | len cez schopnosť downloads |  
@@ -136,6 +153,34 @@ nasadenie, napríklad podľa kapitoly `web-zaklady.md`.
 Povolené CDN pre artefakty z Claude Code sú cdnjs, unpkg, jsDelivr  
 (cesta `/npm/`), Tailwind CDN a jQuery CDN. Písma sa môžu načítať z  
 Google Fonts.  
+
+### 2.5 Artefakt ako aplikácia v počítači (beta)
+
+Od 24. novembra 2026 môžete artefakt v Claude Desktop pre Mac alebo  
+Windows nainštalovať ako samostatnú aplikáciu. Dostane vlastnú ikonu  
+a otvára sa vo vlastnom okne, nie v Claude. Nič nebalíte ani  
+nepodpisujete a nepotrebujete API kľúč; aplikácia používa váš účet  
+Claude.  
+
+Postup: otvorte artefakt v Claude Desktop, v ponuke **Share** zvoľte  
+**Install as app** a potvrďte **Install**. Keď Claude artefakt  
+upraví, aplikácia sa aktualizuje sama.  
+
+| Úroveň povolení | Čo aplikácia smie |  
+|---|---|  
+| Default | len to, čo artefakt v prehliadači |  
+| App permissions | notifikácie, globálne skratky, okno navrchu |  
+| Full computer access | spúšťať programy, čítať a meniť súbory |  
+
+> **Pozor:** Aplikácia funguje len online a s prihlásením do Claude.  
+> Nainštalovať nejde Docs, Slides ani Sheets. Na pláne Enterprise  
+> funkciu zapína vlastník organizácie. Potrebujete Claude Desktop  
+> 6.28899.0 alebo novší.  
+
+> **Pozor:** Anthropic aplikácie pred inštaláciou nekontroluje.  
+> **Full computer access** povoľte len aplikáciám, ktoré ste spravili  
+> vy alebo vaša organizácia. Po každej úprave sa Claude na povolenia  
+> spýta znova.  
 
 ## 3. Čo môžeme zhotoviť
 
@@ -158,12 +203,14 @@ Google Fonts.
 - interaktívne mapy a grafy súvislostí,  
 - animácie a vizuálne simulácie,  
 - SVG grafika (logá, ikony, ilustrácie),  
-- diagramy (Mermaid: flowchart, sekvenčné, triedne).  
+- diagramy (Mermaid: flowchart, sekvenčné, triedne),  
+- dashboardy a dátové príbehy v šablóne Data.  
 
 ### 3.3 Dokumenty a texty
 
 - dokumenty v šablóne Docs s exportom do Wordu a PDF,  
 - prezentácie v šablóne Slides s exportom do PowerPointu,  
+- tabuľky so vzorcami v šablóne Sheets s exportom do Excelu,  
 - Markdown dokumenty s formátovaním,  
 - reporty, súhrny, porovnávacie tabuľky,  
 - životopisy a motivačné listy,  
@@ -230,6 +277,7 @@ Podrobný úvod do zápisu diagramov nájdete v kapitole `mermaid.md`.
 | SVG | plná kontrola nad farbami, pozíciami a animáciou |  
 | HTML + CSS | stromy a schémy s flexboxom alebo gridom |  
 | React + knižnice | interaktívne diagramy (D3, React Flow) |  
+| Whiteboards | spoločné škice a nápady s kolegami |  
 
 > **Tip:** Pre rodokmene je najlepší Mermaid `flowchart TB`  
 > (zhora nadol) alebo vlastné SVG či HTML s CSS gridom, kde môžete  
@@ -242,6 +290,8 @@ Podrobný úvod do zápisu diagramov nájdete v kapitole `mermaid.md`.
 - anketa alebo hlasovanie tímu so spoločnými výsledkami,  
 - prihlasovací hárok na školenie či službu,  
 - tabuľa úloh s prioritami „teraz, neskôr, zrušiť“,  
+- tabuľa na brainstorming alebo retrospektívu v šablóne Whiteboards,  
+- sledovanie úloh alebo rozpočtu v šablóne Sheets,  
 - prehľad otvorených úloh z pripojenej aplikácie (napríklad Asana),  
 - porovnanie viacerých návrhov vedľa seba,  
 - stavová stránka dlhšej práce, ktorú Claude priebežne dopĺňa.  
@@ -253,7 +303,8 @@ Podrobný úvod do zápisu diagramov nájdete v kapitole `mermaid.md`.
 - pomocník na písanie e-mailov, ktorý volá Claude,  
 - generátor otázok na kvíz z vloženého textu,  
 - prekladač s vysvetlením gramatiky,  
-- súhrn kalendára na týždeň z pripojeného Google Calendar.  
+- súhrn kalendára na týždeň z pripojeného Google Calendar,  
+- malý nástroj na každý deň nainštalovaný ako aplikácia v počítači.  
 
 ## 4. Príklady od jednoduchých po zložité
 
@@ -322,6 +373,8 @@ neinštalujete.
 1. „Zmeň graf na stĺpcový.“  
 2. „Pridaj položku Úspory a uprav percentá tak, aby dali 100 %.“  
 3. „Pridaj polia na zadanie súm v eurách a percentá vypočítaj.“  
+4. „Sprav z rozpočtu tabuľku v šablóne Sheets.“ Porovnajte oba  
+   výsledky.  
 
 ### Príklad 4: kvíz s vyhodnotením
 
@@ -443,14 +496,15 @@ Prompt:
 Čo by ste mali dostať: pole na poznámku, tlačidlo „Navrhnúť e-mail“  
 a miesto, kde sa e-mail postupne vypisuje. Pri prvom použití artefakt  
 požiada o povolenie volať Claude. Spotreba sa počíta do limitov toho,  
-kto artefakt práve používa.  
+kto artefakt práve používa; API kľúč nepotrebujete.  
 
 V Claude Code funguje rovnaký prompt. Claude pri publikovaní ohlási,  
 že stránka bude volať Claude, a vy publikovanie schválite.  
 
-> **Pozor:** Kolega, ktorý otvorí artefakt cez odkaz bez prihlásenia,  
-> časť s volaním Claude neuvidí. Požiadajte Claude, nech pre takého  
-> používateľa zobrazí zrozumiteľnú správu.  
+> **Pozor:** Kto otvorí artefakt cez odkaz bez prihlásenia alebo je  
+> mimo vašej organizácie, nepoužije volanie Claude ani pripojené  
+> aplikácie. Požiadajte Claude, nech pre takého používateľa zobrazí  
+> zrozumiteľnú správu.  
 
 ### Vyskúšajte
 
@@ -458,6 +512,8 @@ V Claude Code funguje rovnaký prompt. Claude pri publikovaní ohlási,
 2. „Pridaj tlačidlo, ktoré e-mail skráti na polovicu.“  
 3. Zdieľajte artefakt s kolegom a overte, že ho používa vlastným  
    účtom.  
+4. V Claude Desktop ho nainštalujte cez **Install as app** a otvorte  
+   ho ako samostatnú aplikáciu.  
 
 ## 5. Prompty na skúšku
 
@@ -571,6 +627,15 @@ tmavý režim“, „zmeň farby na modré“).
 47. Vytvor prehľad mojich stretnutí na tento týždeň z Google  
     Calendar s celkovým časom na poradách.  
 
+### 5.11 Nové šablóny a aplikácie
+
+48. Sprav v šablóne Sheets ročný rozpočet domácnosti: mesiace  
+    v stĺpcoch, kategórie v riadkoch, súčty a graf.  
+49. Otvor tabuľu Whiteboards na retrospektívu šprintu so stĺpcami  
+    Čo fungovalo, Čo nie a Čo zmeníme.  
+50. Sprav pomodoro časovač s notifikáciou na konci intervalu, ktorý  
+    si potom nainštalujem ako aplikáciu.  
+
 ## 6. Praktický projekt: rodinný rodokmeň
 
 Cieľ: vytvoriť interaktívny rodokmeň s dátami, fotkami a možnosťou  
@@ -593,7 +658,7 @@ Kroky:
 6. **Export** – stiahnite výsledok alebo požiadajte o tlačidlo na  
    uloženie diagramu ako SVG.  
 7. **Zdieľanie** – cez **Share** pozvite rodinu e-mailom s úrovňou  
-   **Can view**.  
+   **Viewer** (pozvánky e-mailom sú v beta verzii od plánu Pro).  
 
 Výsledok kroku 2 môže vyzerať takto.  
 
@@ -638,10 +703,12 @@ Artefakty sa dobre kombinujú s ostatnými nástrojmi z tohto kurzu:
 | Nástroj | Ako pomôže pri artefaktoch |  
 |---|---|  
 | Claude Code | publikuje výstup relácie, aktualizuje ho priebežne |  
+| `/design` | v Claude Code navrhne obrazovku v šablóne Design |  
+| `/design-sync` | nahrá komponenty z repozitára ako dizajnový systém |  
 | konektory (MCP) | artefakt číta živé dáta pri každom otvorení |  
 | subagenti | jeden pripraví dáta, druhý z nich spraví artefakt |  
 | skills | osvedčený prompt na artefakt uložíte ako príkaz |  
-| komentáre | kolegovia píšu `@claude`, Claude v relácii odpovie |  
+| komentáre | editori pošlú komentár Claude cez `@claude` |  
 
 Podrobnosti nájdete v kapitolách `mcp.md`, `subagenti.md` a  
 `skills.md`.  
@@ -658,7 +725,8 @@ flowchart LR
 ```
 
 Každé publikovanie vytvorí novú verziu. V ponuke **Share** zvolíte,  
-ktorú verziu vidia ostatní.  
+ktorú verziu vidia ostatní, alebo zapnete  
+**Always share latest version**.  
 
 > **Tip:** Ak máte funkčný artefakt z chatu a chcete ho nasadiť na  
 > vlastný web, požiadajte Claude: „Prepíš tento artefakt ako  
@@ -680,6 +748,8 @@ ktorú verziu vidia ostatní.
   pod vaším účtom,  
 - pre **Anyone with the link** platí, že odkaz môže ktokoľvek  
   preposlať ďalej,  
+- nainštalovanej aplikácii dajte najnižšiu úroveň povolení, ktorá  
+  stačí; **Full computer access** len vlastným aplikáciám,  
 - knižnice z CDN načítavajte s pevnou verziou v adrese,  
 - pri hrách a animáciách sledujte výkon na slabších zariadeniach.  
 
@@ -687,12 +757,14 @@ ktorú verziu vidia ostatní.
 
 | Problém | Príčina | Riešenie |  
 |---|---|---|  
-| artefakt nevznikne | vypnuté vytváranie súborov | zapnite v Capabilities |  
+| artefakt nevznikne | vypnuté vytváranie súborov | **Create and edit files** |  
 | prázdny náhľad | chyba v JavaScripte | **Try fixing with Claude** |  
 | knižnica sa nenačíta | CDN nie je povolené | použite cdnjs s verziou |  
 | dáta sa po zatvorení stratia | artefakt neukladá | „ulož dáta“ (Pro a vyššie) |  
 | kolega nevidí dáta | osobné úložisko | požiadajte o spoločné |  
 | hosť nevidí živé časti | nie je prihlásený | pozvite ho e-mailom |  
+| hosť neotvorí Docs či Sheets | odkaz žiada prihlásenie | pozvite ho e-mailom |  
+| chýba Install as app | web, mobil, stará verzia | Claude Desktop 6.28899.0+ |  
 | Claude Code nepublikuje | prihlásenie API kľúčom | `/login` účtom claude.ai |  
 | nová relácia robí kópiu | artefakt nie je pripojený | `/artifacts` a `Enter` |  
 | tlačidlo stiahnutia nejde | priamy odkaz `blob:` | požiadajte o downloads |  
@@ -715,22 +787,28 @@ ktorú verziu vidia ostatní.
    používa vlastným účtom.  
 10. V Claude Code vytvorte príklad 7, upravte ho z novej relácie  
     cez `/artifacts` a skontrolujte, že odkaz zostal rovnaký.  
+11. Spravte rozpočet v šablóne Sheets a exportujte ho do Excelu.  
+12. Nainštalujte jeden svoj artefakt ako aplikáciu a vyskúšajte  
+    úroveň povolení **App permissions**.  
 
 ## 11. Zhrnutie
 
 - **Artefakt** je samostatný výstup vedľa konverzácie, ktorý môžete  
   upravovať, exportovať a zdieľať,  
-- **šablóny** Docs, Slides a Design majú vlastný editor a export do  
-  Wordu, PDF a PowerPointu,  
+- **šablóny** Docs, Slides, Design, Data, Sheets, Whiteboards  
+  a Motion majú vlastný editor; väčšina má export do Wordu, PDF,  
+  PowerPointu alebo Excelu,  
 - **voľné artefakty** sú single-file stránky v HTML, Reacte, SVG,  
   Mermaid alebo Markdowne,  
 - artefakty sú na začiatku **súkromné**; zdieľate ich cez **Share**  
-  s úrovňami **Can view**, **Commenter** a **Can edit**,  
-- **ukladanie dát** je osobné alebo spoločné, do 20 MB textu,  
+  s úrovňami **Viewer**, **Commenter** a **Editor**,  
+- **ukladanie dát** je osobné alebo spoločné, do 100 MB na artefakt,  
 - artefakt môže **volať Claude** na účet používateľa a čítať  
   **pripojené aplikácie** v jeho mene,  
+- v Claude Desktop môžete artefakt **nainštalovať ako aplikáciu**  
+  (beta) s vlastnou ikonou a oknom,  
 - **Claude Code** publikuje výstup relácie; `/artifacts` ich nájde,  
-  `Ctrl+]` otvorí posledný,  
+  `Ctrl+]` otvorí posledný a `/design` navrhne obrazovku,  
 - na produkciu zafixujte verzie knižníc a neukladajte tajné kľúče.  
 
 ## 12. Slovníček
@@ -739,13 +817,14 @@ ktorú verziu vidia ostatní.
 |---|---|---|  
 | artifact | artefakt | samostatný výstup v paneli vedľa chatu |  
 | template | šablóna | typ artefaktu s editorom a exportom |  
-| legacy artifact | starší artefakt | artefakt z chatu pred 16. 9. 2026 |  
+| design system | dizajnový systém | farby, písma a komponenty návrhov |  
 | share | zdieľať | sprístupniť artefakt iným odkazom |  
-| access level | úroveň prístupu | prezerať, komentovať, upravovať |  
+| access level | úroveň prístupu | Viewer, Commenter, Editor |  
 | storage | úložisko | dáta, ktoré si artefakt pamätá |  
 | connector | konektor | prepojenie Claude s aplikáciou (MCP) |  
 | capability | schopnosť | povolenie stránky, napr. volať Claude |  
-| remix | remix | vlastná kópia cudzieho artefaktu |  
+| install as app | inštalovať ako aplikáciu | artefakt vo vlastnom okne |  
+| duplicate | duplikovať | vytvoriť si vlastnú kópiu artefaktu |  
 | sandbox | sandbox | izolované prostredie na bezpečný beh |  
 | CDN | CDN | sieť serverov, ktorá rozdáva knižnice |  
 | single-file | jednosúborový | všetko v jednom súbore |  
@@ -765,8 +844,14 @@ ktorú verziu vidia ostatní.
   https://support.claude.com/en/articles/14604416-get-started-with-claude-design  
 - Claude Docs:  
   https://support.claude.com/en/articles/16923645-get-started-with-claude-docs  
+- Claude Sheets:  
+  https://support.claude.com/en/articles/18324300-get-started-with-claude-sheets  
+- Claude Data:  
+  https://support.claude.com/en/articles/17454700-get-started-with-claude-data  
+- Artefakty ako aplikácie (Install as app):  
+  https://claude.com/blog/install-as-app  
 - Mermaid: https://mermaid.js.org/  
 - SVG (MDN): https://developer.mozilla.org/en-US/docs/Web/SVG  
 - Chart.js: https://www.chartjs.org/docs/latest/  
 - React: https://react.dev/  
-- Tailwind CSS (Play CDN): https://tailwindcss.com/docs/installation/play-cdn  
+- Tailwind CSS (Play CDN): https://tailwindcss.com/docs/installation/play-cdn
