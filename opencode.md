@@ -1,6 +1,6 @@
 # OpenCode: harness, relácie a príkazy
 
-*Verzia 1.0 · stav k novembru 2026. Nástroje sa menia rýchlo; pred  
+*Verzia 1.1 · stav k decembru 2026. Nástroje sa menia rýchlo; pred  
 nasadením si overte aktuálnu dokumentáciu.*  
 
 ## 1. Prečo OpenCode v kurze
@@ -13,7 +13,8 @@ Agentický nástroj v termináli robí opak. Model dostane prístup
 k priečinku, v ktorom pracujete. Sám si prečíta súbory, spustí testy,  
 navrhne zmenu a pýta si povolenie, keď ide o rizikový krok.  
 
-OpenCode je takýto nástroj. Je open source, beží v termináli a model  
+OpenCode je takýto nástroj. Je open source, beží v termináli,  
+v desktopovej aplikácii aj v prehliadači a model  
 si vyberáte sami – od lokálneho modelu až po komerčného  
 poskytovateľa. Rovnakú prácu dnes robia aj Claude Code a GitHub  
 Copilot. Tu si ukážeme OpenCode, pretože jeho správanie je viditeľné,  
@@ -22,6 +23,8 @@ dá sa skriptovať a neviaže vás na jedného výrobcu modelov.
 Čo z kapitoly využijete v praxi:  
 
 - nainštalujete nástroj a pripojíte model,  
+- budete pracovať v termináli aj v desktopovej aplikácii nad tými  
+  istými reláciami,  
 - budete viesť oddelené relácie pre skúmanie a pre úpravy,  
 - napíšete vlastný príkaz, ktorý používate celý tím,  
 - spustíte agenta bez rozhrania zo skriptu alebo z CI.  
@@ -86,15 +89,18 @@ projektu číta z `AGENTS.md`.
 
 | Otázka | OpenCode | Claude Code | GitHub Copilot |  
 |---|---|---|---|  
-| Kde beží | terminál, desktop, web | terminál, IDE | VS Code, CLI |  
+| Kde beží | terminál, desktop, web, mobil | terminál, IDE | VS Code, CLI |  
 | Modely | ľubovoľný poskytovateľ | modely Anthropic | modely GitHubu |  
 | Open source | áno | nie | nie |  
 | Pravidlá projektu | `AGENTS.md` | `CLAUDE.md` | `copilot-instructions.md` |  
 | Skriptovanie | `opencode run` | `claude -p` | `copilot` v CLI |  
 
-> **Pozor:** OpenCode 2 načíta iba `AGENTS.md`. Súbor `CLAUDE.md`  
-> zámerne nečíta, takže projekt prenesený z Claude Code potrebuje  
-> premenovať alebo doplniť inštrukcie.  
+> **Pozor:** Hlavný súbor pre OpenCode 2 je `AGENTS.md`. Súbor  
+> `CLAUDE.md` načíta len ako náhradu – v priečinku, kde `AGENTS.md`  
+> chýba. Ak sú v priečinku oba, platí `AGENTS.md`. Projekt prenesený  
+> z Claude Code teda funguje hneď, no pre tím je prehľadnejšie mať  
+> jeden súbor `AGENTS.md`. Premenná `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1`  
+> čítanie `CLAUDE.md` úplne vypne.  
 
 ### Rovnaký model nestačí
 
@@ -317,7 +323,7 @@ priečinok zvyčajne pridá do `PATH` za vás.
 opencode --version
 ```
 
-Má sa vypísať verzia, v čase písania `2.2.5`.  
+Má sa vypísať verzia, v čase písania `2.4.5`.  
 
 Ak PowerShell príkaz nepozná, pomôže jedna z dvoch opráv nižšie.  
 
@@ -372,7 +378,7 @@ vypíše `opencode debug paths config`.
 #### Ak npm cesta nefunguje
 
 Stiahnite samostatnú binárku pre Windows x64 alebo ARM64 zo  
-stránky <https://opencode.ai/v2/docs/>, rozbaľte ju a priečinok  
+stránky <https://opencode.ai/docs/>, rozbaľte ju a priečinok  
 pridajte do `PATH`. Alternatíva je WSL, kde platí linuxový postup  
 s `curl`; OpenCode v ňom beží oddelene od Windows.  
 
@@ -383,9 +389,10 @@ opencode --version
 opencode --help
 ```
 
-Prvý z nich vypíše verziu, v čase písania `2.2.5`. Druhý zobrazí  
-prehľad podpríkazov: `run`, `session`, `auth`, `models`, `mcp`,  
-`plugin`, `stats`, `service`, `api`, `debug`, `upgrade`.  
+Prvý z nich vypíše verziu, v čase písania `2.4.5`. Druhý zobrazí  
+prehľad podpríkazov, okrem iných `run`, `mini`, `session`, `auth`,  
+`models`, `mcp`, `plugin`, `stats`, `serve`, `pair`, `service`, `api`,  
+`debug`, `upgrade` a `uninstall`.  
 
 ### Pripojenie modelu
 
@@ -483,7 +490,9 @@ pomôže `/reload`; reštart zvyčajne nie je potrebný.
 
 OpenCode sa skladá z rozhrania a servera. Server beží na pozadí,  
 vlastní relácie, povolenia a vykonávanie nástrojov, a všetky vaše  
-rozhrania sa pripájajú k nemu. Stav overíte takto:  
+rozhrania – terminál, desktopová aplikácia aj web – sa pripájajú  
+k nemu. Na každom používateľskom účte beží jedna zdieľaná služba.  
+Stav overíte takto:  
 
 ```bash
 opencode service status
@@ -492,8 +501,12 @@ opencode service status
 Reštartujte ho len vtedy, keď je zaseknutý – nie po každej zmene  
 konfigurácie.  
 
-> **Tip:** Desktop aplikáciu a webové rozhranie otvoríte príkazom  
-> `opencode pair`. Odkaz je jednorazový a platí päť minút.  
+Ak chcete, aby príkaz bežal s vlastným súkromným serverom, pridajte  
+`--standalone`; na konkrétny server sa pripojíte cez `--server <url>`.  
+
+> **Tip:** Webové rozhranie otvoríte príkazom `opencode pair`.  
+> Odkaz je jednorazový a platí päť minút. Rovnakým odkazom pripojíte  
+> aj desktopovú aplikáciu k inému serveru (časť 5).  
 
 ### Vyskúšajte
 
@@ -505,7 +518,226 @@ konfigurácie.
 5. Na Windows vypíšte `npm config get prefix` a nájdite v ňom  
    `opencode.cmd`.  
 
-## 5. Relácie
+## 5. Desktopová aplikácia
+
+OpenCode Desktop je grafické okno pre tú istú službu, ku ktorej sa  
+pripája terminál. Nie je to samostatný nástroj s vlastnou pamäťou.  
+Relácie, konfiguráciu, povolenia a nástroje vlastní služba na  
+pozadí, aplikácia ich len zobrazuje a ovláda.  
+
+V praxi to znamená, že reláciu začatú v termináli otvoríte  
+v desktopovej aplikácii a pokračujete v nej. Platí to aj naopak.  
+
+```mermaid
+flowchart LR
+    T[Terminál<br/>TUI] --> S[Služba na pozadí<br/>relácie, povolenia,<br/>nástroje]
+    D[Desktopová<br/>aplikácia] --> S
+    W[Web<br/>opencode pair] --> S
+    K[Skript, CI, SDK] --> S
+    S --> M[Model cez API]
+    S --> F[Súbory, git, terminál]
+```
+
+> **Jednoducho povedané:** desktop je ďalšie okno do tej istej  
+> dielne. Nástroje, pravidlá aj rozpracovaná práca zostávajú  
+> v službe, nie v okne.  
+
+### Kedy desktop a kedy terminál
+
+| Situácia | Vhodnejšie |  
+|---|---|  
+| viac agentov naraz, každý vo vlastnej karte | desktop |  
+| kontrola zmien ako diff s komentármi k riadkom | desktop |  
+| overenie výsledku vo webovej aplikácii | desktop (vstavaný prehliadač) |  
+| práca cez SSH na serveri | terminál |  
+| skript, CI, nočná kontrola | `opencode run` |  
+| účastníci kurzu, ktorí terminál nepoznajú | desktop |  
+
+### Stiahnutie a inštalácia
+
+Inštalátory sú na stránke <https://opencode.ai/download>.  
+
+| Systém | Súbor | Architektúra |  
+|---|---|---|  
+| macOS | `.dmg` | Apple Silicon, Intel |  
+| Windows | `.exe` | x64, ARM64 |  
+| Linux | `.deb`, `.rpm`, AppImage | x64, ARM64 |  
+
+Na macOS funguje aj Homebrew:  
+
+```bash
+brew install --cask opencode-desktop
+```
+
+Na Linuxe nainštalujete balík podľa distribúcie:  
+
+```bash
+# Debian, Ubuntu
+sudo apt install ./opencode-desktop-linux-amd64.deb
+
+# Fedora, RHEL
+sudo dnf install ./opencode-desktop-linux-x86_64.rpm
+
+# ľubovoľná distribúcia
+chmod +x opencode-desktop-linux-x86_64.AppImage
+./opencode-desktop-linux-x86_64.AppImage
+```
+
+Na Windows spustite stiahnutý `.exe` inštalátor. Na rozdiel od  
+inštalácie CLI cez npm nepotrebujete Node.js ani úpravu `PATH`.  
+
+> **Pozor:** V README repozitára je desktopová aplikácia stále  
+> označená ako beta. Nové verzie vychádzajú každých pár dní, preto  
+> sa pred kurzom oplatí overiť, či sa ovládanie od tohto textu  
+> nezmenilo.  
+
+> **Tip:** Držte desktopovú aplikáciu a CLI v rovnakej verzii.  
+> Niektoré funkcie aplikácie potrebujú zodpovedajúcu verziu služby;  
+> napríklad hlasové zadávanie sa pri staršej službe zobrazí ako  
+> nedostupné. CLI aktualizujete príkazom `opencode upgrade`.  
+
+### Prvé spustenie
+
+1. Otvorte aplikáciu a prejdite úvodným sprievodcom.  
+2. Pripojte poskytovateľa modelov – rovnako ako `/connect`  
+   v termináli. Ak ste ho už pripojili v CLI, aplikácia ho vidí,  
+   pretože prihlásenia drží služba.  
+3. Otvorte priečinok projektu, napríklad  
+   `opencode-priklady/01-projekt`.  
+4. Do vstupného poľa napíšte požiadavku. Značka `@` funguje rovnako  
+   ako v termináli.  
+
+### Čo v okne nájdete
+
+| Časť | Čo robí |  
+|---|---|  
+| Karty | každá relácia vo vlastnej karte, agenti bežia paralelne |  
+| Kontrola zmien | každá zmena ako diff; k ľubovoľnému riadku pridáte komentár |  
+| Vstavaný prehliadač | zobrazí vašu aplikáciu vedľa relácie; agent ho vie čítať aj ovládať |  
+| Terminál | vstavaný terminál v okne aplikácie |  
+| Automatizácie | prehľad naplánovaných a udalosťami spúšťaných úloh |  
+| Rozšírenia | pripojenie nástrojov a služieb, pluginy s vlastným bočným panelom |  
+| Paleta príkazov | hľadanie akcií aj skok na reláciu podľa ID |  
+| Nastavenia | dajú sa otvoriť v samostatnom okne |  
+
+**Kontrola zmien.** Označte kód v diffe alebo v náhľade súboru;  
+vedľa výberu sa objaví panel „Add comment“. Komentáre sa vrátia  
+agentovi ako spätná väzba k zmene. Je to pohodlnejšie než opisovať riadky  
+textom v požiadavke.  
+
+**Vstavaný prehliadač.** Od verzie 2.4 má aplikácia vlastný  
+prehliadač s trvalým profilom; karty prežijú reštart. Prihlásenia  
+a históriu viete importovať z Chrome, Edge, Firefoxu či Safari  
+a pridať rozšírenia z Chromium prehliadačov. Agent tak vidí aj  
+stránky za prihlásením.  
+
+**Automatizácie.** Agent vie naplánovať požiadavku, skript alebo  
+shell príkaz na čas, podľa plánu alebo na udalosť z MCP servera.  
+V aplikácii ich otvoríte z bočného panela alebo z domovskej  
+obrazovky. Vidíte, ktorú reláciu automatizácia prebudí, a môžete ju  
+pozastaviť, obnoviť, zmazať alebo tlačidlom **Run now** spustiť hneď.  
+
+**Otázky agenta.** Keď sa agent pýta, odpovedáte kliknutím na  
+možnosť, číselnou klávesou alebo vlastným textom. Nové rozhranie sa  
+dá vypnúť v **Settings > Experimental**.  
+
+### Klávesy a odkazy
+
+| Skratka | Účinok |  
+|---|---|  
+| `Cmd+Alt+G` (macOS), `Ctrl+Alt+G` (Windows, Linux) | hľadať a skočiť na staršiu požiadavku v relácii |  
+| ID relácie vložené do palety príkazov | skok na reláciu na ľubovoľnom serveri |  
+| `opencode://session/<id>` | priamy odkaz, ktorý otvorí reláciu |  
+
+Odkazy `opencode://open-project` a `opencode://new-session` si pred  
+vykonaním vypýtajú potvrdenie. Relatívne cesty a sieťové priečinky  
+odmietnu.  
+
+### Viac serverov a párovanie
+
+Aplikácia nemusí pracovať len s lokálnou službou. Môže byť pripojená  
+k viacerým serverom naraz – napríklad k vášmu notebooku a k výkonnému  
+stroju v kancelárii. Relácie, Inbox, notifikácie aj automatizácie  
+potom vidíte zo všetkých serverov na jednom mieste. Server, ktorý  
+nechcete vidieť, môžete skryť.  
+
+Druhý server pripojíte párovaním. Na počítači so službou spustite:  
+
+```bash
+opencode pair
+```
+
+Príkaz vypíše odkaz a QR kód. Odkaz vložte do poľa s adresou servera  
+v aplikácii, prípadne naskenujte QR kód. Platia tieto pravidlá:  
+
+- odkaz funguje raz a platí päť minút,  
+- spárované pripojenie vydrží 30 dní,  
+- zmena hesla služby (`opencode service set password`) odhlási  
+  všetky spárované zariadenia,  
+- párovanie potrebuje zdieľanú službu; pri vypnutej službe  
+  nefunguje.  
+
+Služba predvolene počúva len na `localhost`. Na server cez SSH sa  
+dostanete presmerovaním portu (`ssh -L`) a odkaz otvoríte lokálne.  
+Na prístup odkiaľkoľvek slúži:  
+
+```bash
+opencode pair --remote
+```
+
+Spojenie ide cez šifrovaný tunel OpenTunnel a pri prvom použití sa  
+OpenCode opýta, či súhlasíte so sprístupnením služby z internetu.  
+
+> **Pozor:** `opencode service set hostname 0.0.0.0` sprístupní  
+> službu na všetkých sieťových rozhraniach. Kto sa k nej pripojí  
+> a pozná heslo, vidí vaše relácie a môže spúšťať nástroje na vašom  
+> počítači. Na firemnej alebo verejnej sieti uprednostnite SSH  
+> alebo `--remote`.  
+
+### Beh na pozadí a aktualizácie
+
+Zatvorením okna OpenCode nekončí – služba beží ďalej, aby mohli  
+dobehnúť agenti a automatizácie. Pri prvom zatvorení vás na to  
+aplikácia upozorní. Správanie zmeníte v **Settings > General >  
+Keep running in the background**.  
+
+Aplikácia sa aktualizuje sama. V nastaveniach môžete:  
+
+- vypnúť automatickú kontrolu aktualizácií,  
+- zapnúť **Install updates on quit** (**Settings > General >  
+  Updates**), takže sa nová verzia nainštaluje až pri zatvorení.  
+
+Na Windows ukazuje tlačidlo na paneli úloh priebeh relácie a to, či  
+agent čaká na vašu odpoveď.  
+
+### Bezpečnosť v desktope
+
+Desktopová aplikácia sa riadi rovnakými povoleniami ako terminál –  
+pravidlá v `opencode.jsonc` vyhodnocuje služba, nie okno. Pribúdajú  
+však dve veci, na ktoré treba myslieť:  
+
+- **Vstavaný prehliadač s vašimi prihláseniami.** Agent v ňom vidí  
+  a ovláda stránky, kde ste prihlásení. Neimportujte prihlásenia  
+  k produkčným systémom, bankovníctvu ani firemnej pošte, ak to  
+  úloha nevyžaduje.  
+- **Webový obsah je cudzí obsah.** Stránka otvorená v prehliadači  
+  môže obsahovať prompt injection rovnako ako súbor v repozitári  
+  (časť 10).  
+
+### Vyskúšajte
+
+1. Nainštalujte desktopovú aplikáciu a otvorte v nej projekt  
+   z časti 8.  
+2. V termináli začnite reláciu, potom ju nájdite v aplikácii  
+   a pokračujte v nej.  
+3. Spustite dve relácie v dvoch kartách: v jednej agenta `plan`,  
+   v druhej úpravu súboru.  
+4. Nechajte agenta upraviť `rozpocet.js` a k jednému riadku diffu  
+   pridajte komentár.  
+5. Spárujte aplikáciu s druhým počítačom cez `opencode pair`  
+   a vysvetlite, prečo odkaz po piatich minútach prestane fungovať.  
+
+## 6. Relácie
 
 Relácia je jedna konverzácia s modelom. Obsahuje históriu správ,  
 pracovný priečinok, zvolený model a agenta, udelené povolenia  
@@ -619,7 +851,7 @@ kompakcia spustí, keď je konverzácia na 85 % kapacity.
 4. Zistite, koľko tokenov má vaša najdlhšia relácia, a odhadnite  
    cenu ďalšej požiadavky.  
 
-## 6. Príkazy s lomítkom
+## 7. Príkazy s lomítkom
 
 Príkaz s lomítkom je skratka pre vopred pripravenú akciu alebo  
 požiadavku. Napíšte `/`, pokračujte v písaní a stlačte Enter.  
@@ -744,7 +976,7 @@ Výhodnejšie sú súbory: dajú sa verzovať a v JSON netreba escapovať
 4. Skopírujte príkaz do globálneho priečinka a overte, že funguje  
    aj v inom projekte.  
 
-## 7. Projekt: rozpočet krok za krokom
+## 8. Projekt: rozpočet krok za krokom
 
 Cieľ: malý nástroj v Node.js, ktorý spočíta výdavky z CSV. Na ňom si  
 vyskúšate relácie, agenta `plan`, pravidlá projektu a vlastný príkaz.  
@@ -970,7 +1202,7 @@ opencode session export ses_... --sanitize > rozpocet-relacia.json
 - `/kontrola` funguje a nič nemení,  
 - relácia je exportovaná alebo uzavretá.  
 
-## 8. Automatizácia: `opencode run`
+## 9. Automatizácia: `opencode run`
 
 Rozhranie je dobré na prácu pod dohľadom. Skript potrebuje odpoveď  
 bez klávesnice. Na to slúži podpríkaz `run`, ktorý pošle požiadavku,  
@@ -1067,7 +1299,7 @@ bez vášho kľúča.
 3. Pridajte `--format json` a spočítajte riadky výstupu.  
 4. Vysvetlite, prečo sa v CI používa `--standalone`.  
 
-## 9. Bezpečnosť
+## 10. Bezpečnosť
 
 Harness vykonáva to, čo mu model povie. Bez pravidiel vykoná aj to,  
 čo nechcete. Preto patria povolenia do konfigurácie, nie do  
@@ -1128,6 +1360,8 @@ injection. Praktické opatrenia:
 - nespúšťajte agenta s `--auto` nad nedôveryhodným repozitárom,  
 - držte `git push` a prístup k produkcii na `deny`,  
 - kontrolujte, ktoré MCP servery sú pripojené,  
+- vo vstavanom prehliadači desktopovej aplikácie nenechávajte agenta  
+  na stránkach, ktorým nedôverujete,  
 - čítajte, čo agent robí, kým ide o cudzí kód.  
 
 ### Minimálna bezpečná konfigurácia
@@ -1145,7 +1379,7 @@ Pre tímový projekt stačí tento základ:
 }
 ```
 
-## 10. Časté chyby
+## 11. Časté chyby
 
 | Problém | Príčina | Riešenie |  
 |---|---|---|  
@@ -1164,8 +1398,12 @@ Pre tímový projekt stačí tento základ:
 | `AGENTS.md` sa ignoruje | je mimo projektu | koreň projektu |  
 | MCP server mlčí | chýba prihlásenie | `/mcps`, `mcp list` |  
 | Windows inštalácia zlyhá | package manager | binárka alebo WSL |  
+| desktop nevidí relácie z terminálu | iný server alebo `--standalone` | rovnaká služba, `service status` |  
+| funkcia v desktope je „nedostupná“ | staršia verzia služby | `opencode upgrade` |  
+| párovací odkaz nefunguje | použitý alebo starší než 5 min | nový `opencode pair` |  
+| po zatvorení okna agent beží ďalej | beh na pozadí | nastavenie v Settings > General |  
 
-## 11. Úlohy na precvičenie
+## 12. Úlohy na precvičenie
 
 1. Nainštalujte OpenCode a pripojte dva modely. Overte, že `/models`  
    ponúka oba.  
@@ -1187,8 +1425,12 @@ Pre tímový projekt stačí tento základ:
     kontrolu a vypíše riziká do logu.  
 11. Na Windows nainštalujte Node.js cez `winget` a OpenCode cez npm  
     podľa časti 4.  
+12. Nainštalujte desktopovú aplikáciu, otvorte v nej reláciu  
+    začatú v termináli a skontrolujte v nej zmenu ako diff.  
+13. Vysvetlite, prečo zatvorenie desktopovej aplikácie nezastaví  
+    bežiacu automatizáciu.  
 
-## 12. Zhrnutie
+## 13. Zhrnutie
 
 - **Harness** je vrstva medzi modelom a počítačom; dáva modelu  
   nástroje, kontext a povolenia.  
@@ -1198,6 +1440,10 @@ Pre tímový projekt stačí tento základ:
 - **JavaScript** je jazyk, **Node.js** ho spúšťa mimo prehliadača  
   a **npm** dodáva balíky. OpenCode sa inštaluje cez npm, pluginy sa  
   píšu v JavaScripte.  
+- **Desktopová aplikácia** je ďalší klient tej istej služby: karty  
+  pre paralelných agentov, kontrola zmien s komentármi, vstavaný  
+  prehliadač a automatizácie. K ďalším serverom sa pripája cez  
+  `opencode pair`.  
 - **Relácia** nesie históriu, priečinok, model a povolenia. Dlhá  
   relácia stojí viac a mýli model; nová téma si zaslúži novú  
   reláciu.  
@@ -1205,14 +1451,14 @@ Pre tímový projekt stačí tento základ:
   kontextového okna.  
 - **Príkazy s lomítkom** sú uložené požiadavky; vlastné patria do  
   `.opencode/commands/` a pracujú s `$ARGUMENTS`.  
-- **`AGENTS.md`** dáva projektu trvalé pravidlá; OpenCode 2 nečíta  
-  `CLAUDE.md`.  
+- **`AGENTS.md`** dáva projektu trvalé pravidlá; `CLAUDE.md`  
+  OpenCode 2 číta len tam, kde `AGENTS.md` chýba.  
 - **`opencode run`** sprístupní agenta skriptom a CI; v CI použite  
   `--standalone`.  
 - **Povolenia** patria do konfigurácie: všeobecné `ask`, výnimky  
   `allow`, nebezpečné kroky `deny`.  
 
-## 13. Slovníček
+## 14. Slovníček
 
 | Anglicky | Slovensky | Význam |  
 |---|---|---|  
@@ -1232,23 +1478,32 @@ Pre tímový projekt stačí tento základ:
 | TUI | textové rozhranie | celoobrazovkové rozhranie v termináli |  
 | MCP | Model Context Protocol | štandard na pripájanie nástrojov |  
 | provider | poskytovateľ | firma alebo server, ktorý ponúka modely |  
+| desktop app | desktopová aplikácia | grafický klient zdieľanej služby |  
+| background service | služba na pozadí | server, ktorý vlastní relácie a nástroje |  
+| pairing | párovanie | pripojenie klienta k službe jednorazovým odkazom |  
+| deep link | priamy odkaz | adresa `opencode://`, ktorá otvorí reláciu |  
+| automation | automatizácia | úloha spúšťaná podľa plánu alebo udalosti |  
 
 ## Zdroje
 
-- OpenCode 2 – úvod: <https://opencode.ai/v2/docs/>  
-- OpenCode 2 – inštalácia a CLI: <https://opencode.ai/v2/docs/cli/>  
+- OpenCode 2 – úvod: <https://opencode.ai/docs/>  
+- OpenCode 2 – inštalácia a CLI: <https://opencode.ai/docs/cli/>  
 - OpenCode 2 – terminálové rozhranie:  
-  <https://opencode.ai/v2/docs/cli/tui/>  
-- OpenCode 2 – príkazy: <https://opencode.ai/v2/docs/cli/commands/>  
+  <https://opencode.ai/docs/cli/tui/>  
+- OpenCode 2 – web a párovanie: <https://opencode.ai/docs/cli/web/>  
+- OpenCode Desktop – funkcie a zmeny: <https://opencode.ai/desktop>  
+- OpenCode Desktop – stiahnutie: <https://opencode.ai/download>  
+- OpenCode – zoznam zmien: <https://opencode.ai/changelog>  
+- OpenCode 2 – príkazy: <https://opencode.ai/docs/cli/commands/>  
 - OpenCode 2 – vlastné príkazy:  
-  <https://opencode.ai/v2/docs/commands/>  
-- OpenCode 2 – konfigurácia: <https://opencode.ai/v2/docs/config/>  
+  <https://opencode.ai/docs/commands/>  
+- OpenCode 2 – konfigurácia: <https://opencode.ai/docs/config/>  
 - OpenCode 2 – povolenia:  
-  <https://opencode.ai/v2/docs/permissions/>  
+  <https://opencode.ai/docs/permissions/>  
 - OpenCode 2 – inštrukcie a `AGENTS.md`:  
-  <https://opencode.ai/v2/docs/instructions/>  
-- OpenCode 2 – agenti: <https://opencode.ai/v2/docs/agents/>  
+  <https://opencode.ai/docs/instructions/>  
+- OpenCode 2 – agenti: <https://opencode.ai/docs/agents/>  
 - OpenCode 2 – kompakcia:  
-  <https://opencode.ai/v2/docs/compaction/>  
+  <https://opencode.ai/docs/compaction/>  
 - Node.js – vydania: <https://nodejs.org/en/about/previous-releases>  
-- npm – dokumentácia: <https://docs.npmjs.com/>  
+- npm – dokumentácia: <https://docs.npmjs.com/>
