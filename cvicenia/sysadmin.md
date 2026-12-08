@@ -1,6 +1,7 @@
 # AI agenti a správa Windows
 
-AI agent nielen odpovedá na otázky. Dokáže na vašom počítači sám spúšťať príkazy, napríklad v PowerShelli, čítať ich výstup a rozhodnúť sa, čo urobí ďalej. Preto je vhodný na bežnú správu a údržbu systému.
+AI agent nielen odpovedá na otázky. Dokáže na vašom počítači sám spúšťať príkazy, napríklad v PowerShelli,  
+čítať ich výstup a rozhodnúť sa, čo urobí ďalej. Preto je vhodný na bežnú správu a údržbu systému.
 
 Stačí napísať, čo chcete zistiť. Agent si vyberie príkaz, spustí ho a výsledok vám vysvetlí.
 
@@ -10,6 +11,66 @@ Stačí napísať, čo chcete zistiť. Agent si vyberie príkaz, spustí ho a v�
 2. Agent navrhne príkaz, napríklad `Get-PSDrive -PSProvider FileSystem`.
 3. Pred spustením sa vás môže opýtať na povolenie.
 4. Prečíta výsledok a zhrnie ho. Ak treba, pokračuje ďalším krokom.
+
+## Aké príkazy agent používa
+
+Pre ilustráciu uvádzame, aké príkazy PowerShellu agent pri jednoduchých otázkach spúšťa. Nemusíte ich poznať,  
+agent ich vyberie sám. Môžete si ich však vyskúšať aj ručne.
+
+**Voľné miesto na diskoch**
+```powershell
+Get-PSDrive -PSProvider FileSystem
+```
+
+**Pamäť RAM (celková a voľná, v kB)**
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory
+```
+
+**Verzia Windows**
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+```
+
+**Procesor**
+```powershell
+Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores
+```
+
+**Čas od posledného reštartu**
+```powershell
+(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+```
+
+**10 procesov, ktoré zaberajú najviac pamäte**
+```powershell
+Get-Process | Sort-Object WorkingSet -Descending | Select-Object -First 10 Name, WorkingSet
+```
+
+**IP adresy**
+```powershell
+Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress
+```
+
+**Test pripojenia na internet**
+```powershell
+Test-Connection google.com -Count 4
+```
+
+**Stav firewallu**
+```powershell
+Get-NetFirewallProfile | Select-Object Name, Enabled
+```
+
+**Nainštalované aktualizácie**
+```powershell
+Get-HotFix | Sort-Object InstalledOn -Descending
+```
+
+**Stav diskov**
+```powershell
+Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus
+```
 
 ## Bezpečnosť
 
