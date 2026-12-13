@@ -380,6 +380,122 @@ an account.
 | only pages from the last week                        |                | ✓ (date filter) |
 | a list of 50 items with the same fields              |                | ✓ (Exa Agent)   |
 
+### Exa in OpenCode
+
+OpenCode, the open-source coding agent for the terminal, can use Exa in two  
+ways:
+
+| Way                         | What you get                                    | Needs                    |
+|-----------------------------|-------------------------------------------------|--------------------------|
+| built-in `websearch` tool   | simple web search, Exa runs in the background   | an Exa API key           |
+| Exa MCP server              | all Exa tools, including advanced search and Agent | an Exa account (sign-in or API key) |
+
+Start with the first way. Use the second when you need filters or Exa Agent.
+
+OpenCode reads its settings from a configuration file:
+
+- `~/.config/opencode/opencode.jsonc` for all your projects (global),
+- `opencode.jsonc` in the project folder for one project only.
+
+Both `.json` and `.jsonc` work; `.jsonc` also allows comments.
+
+#### Way 1: Exa as the web search provider
+
+OpenCode has its own `websearch` tool and can use several search services  
+behind it. To choose Exa, first create an API key in your Exa account  
+dashboard and store it in the `EXA_API_KEY` environment variable.
+
+On Linux and macOS, add this line to `~/.bashrc` or `~/.zshrc`:
+
+```
+export EXA_API_KEY="your-key"
+```
+
+On Windows, run this once in the command prompt, then open a new terminal:
+
+```
+setx EXA_API_KEY "your-key"
+```
+
+Then set Exa as the provider in the configuration file:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "websearch": {
+    "provider": "exa"
+  }
+}
+```
+
+Without this setting, OpenCode asks which search service to use the first  
+time it searches, and remembers your choice.
+
+By default, OpenCode asks for approval before each search. You can see the  
+search query and decide. To change this, use the `permissions` setting; see  
+the OpenCode documentation on permissions.
+
+> **Note:** Older tutorials tell you to set `OPENCODE_ENABLE_EXA=true`. That  
+> was the switch in earlier versions of OpenCode. Current versions use the  
+> `websearch` setting shown above.
+
+#### Way 2: the Exa MCP server
+
+To get all Exa tools, including `web_search_advanced_exa` and Exa Agent,  
+connect OpenCode to Exa's MCP server. The simplest way is the command line:
+
+```
+$ opencode mcp add exa --url "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa,agent_run,agent_run_status" --global
+$ opencode mcp auth exa
+$ opencode mcp list
+```
+
+- `mcp add` adds the server. `--global` makes it available in every project;  
+  without it, the server is added to the current project only.
+- `mcp auth` opens the browser so you can sign in to your Exa account.
+- `mcp list` shows the connected servers and their status.
+
+The same settings can be written into the configuration file by hand.  
+Instead of signing in, you can send your API key in a header:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "exa": {
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa,agent_run,agent_run_status",
+        "oauth": false,
+        "headers": {
+          "x-api-key": "{env:EXA_API_KEY}"
+        }
+      }
+    }
+  }
+}
+```
+
+- `"type": "remote"` means the server runs on the internet, not on your  
+  computer.
+- `"oauth": false` turns off the browser sign-in, because we use a key.
+- `{env:EXA_API_KEY}` reads the key from the environment variable, so the key  
+  itself is never written into the file. This matters if the file is shared  
+  in a Git repository.
+
+Inside OpenCode, the `/mcps` command shows the servers and lets you connect,  
+disconnect, or sign in.
+
+To check that everything works, ask something like:
+
+```
+Use Exa advanced search to find research papers about AI tutors
+published in 2026. List title, authors, and link.
+```
+
+OpenCode should call `web_search_advanced_exa` and show the tool call before  
+the answer.
+
 ## Which tool to use
 
 | You want to...                                       | Use                              |
