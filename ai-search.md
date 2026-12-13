@@ -9,6 +9,8 @@ the web with its built-in tools and with the Exa plugin.
 > features in this lesson are as of December 2026. Check the official pages  
 > before relying on a specific detail.
 
+https://dennikn.sk/5903263/kriza-v-mediach-sa-zacala-weby-interez-a-emefka-prepustili-vacsinu-redaktorov-a-ich-buducnost-je-otazna/
+
 ## Classic search versus AI search
 
 Before we look at individual tools, let's compare the four main ways  
