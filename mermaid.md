@@ -23,6 +23,27 @@ Diagram vám pri práci s agentom pomôže tromi spôsobmi:
 - **Diagram je návod** v súbore `CLAUDE.md` alebo `AGENTS.md`, kde ho  
   agent nájde pri každej práci.  
 
+### Typy diagramov
+
+Prvý riadok diagramu určuje jeho typ. Každý typ odpovedá na inú  
+otázku:  
+
+| Prvý riadok | Typ | Na čo sa hodí | Kde v kapitole |  
+|---|---|---|---|  
+| `flowchart` | vývojový diagram | kroky a rozhodnutia | časť 3 a 6 |  
+| `sequenceDiagram` | postupnosť | kto komu čo hovorí | 5.1 |  
+| `stateDiagram-v2` | stavy | v akom stave je vec | 5.2 |  
+| `mindmap` | myšlienková mapa | z čoho sa téma skladá | 5.3 |  
+| `gantt` | plán v čase | čo kedy a ako dlho | 5.4 |  
+| `pie` | koláčový graf | podiely z celku | 5.5 |  
+| `timeline` | časová os | udalosti za sebou | 5.5 |  
+| `journey` | cesta zákazníka | spokojnosť v krokoch | 5.5 |  
+| `quadrantChart` | štyri kvadranty | triedenie podľa dvoch hľadísk | 5.5 |  
+| `classDiagram` | diagram tried | štruktúra programu | v kurze netreba |  
+| `erDiagram` | diagram databázy | tabuľky a ich vzťahy | v kurze netreba |  
+
+Najčastejšie budete používať `flowchart`. Preto mu patrí celá časť 3.  
+
 ## 2. Kde diagram uvidíte
 
 | Kde | Čo treba | Poznámka |  
@@ -55,13 +76,119 @@ V tejto kapitole nájdete pri každom diagrame dve veci:
 - **Výsledok (takto sa nakreslí):** ten istý text v bloku `mermaid`.  
   Vo VS Code, na GitHube či v Obsidiane sa zobrazí ako obrázok.  
 
-## 3. Postupne pridávame: jeden diagram v piatich krokoch
+## 3. Vývojový diagram (flowchart)
+
+### 3.1 Ťahák syntaxe
+
+Tabuľky nemusíte vedieť naspamäť. Slúžia na rýchle nahliadnutie,  
+keď píšete alebo čítate diagram.  
+
+**Smer kreslenia** (píše sa na prvý riadok, napr. `flowchart LR`):  
+
+| Zápis | Význam | Kedy použiť |  
+|---|---|---|  
+| `LR` | zľava doprava (Left → Right) | krátky postup, široká strana |  
+| `RL` | sprava doľava (Right → Left) | výnimočne |  
+| `TD` alebo `TB` | zhora nadol (Top → Down) | dlhší postup, rozhodnutia |  
+| `BT` | zdola nahor (Bottom → Top) | výnimočne |  
+
+**Tvary krokov** (`A` je skratka, text je v úvodzovkách):  
+
+| Zápis | Tvar | Typické použitie |  
+|---|---|---|  
+| `A["Text"]` | obdĺžnik | bežný krok |  
+| `A("Text")` | zaoblený obdĺžnik | začiatok alebo koniec |  
+| `A(["Text"])` | štadión (ovál) | začiatok alebo koniec |  
+| `A{"Text?"}` | kosoštvorec | rozhodnutie, otázka |  
+| `A[("Text")]` | valec | databáza, tabuľka, úložisko |  
+| `A(("Text"))` | kruh | dôležitý bod |  
+| `A{{"Text"}}` | šesťuholník | príprava, nastavenie |  
+| `A[/"Text"/]` | rovnobežník | vstup alebo výstup údajov |  
+
+**Šípky a čiary:**  
+
+| Zápis | Význam |  
+|---|---|  
+| `A --> B` | šípka |  
+| `A --- B` | čiara bez šípky |  
+| `A -.-> B` | prerušovaná šípka (voliteľný krok) |  
+| `A ==> B` | hrubá šípka (hlavná cesta) |  
+| `A -->\|"áno"\| B` | šípka s popisom |  
+| `A -- "nie" --> B` | šípka s popisom, iný zápis |  
+| `A & B --> C` | dve šípky naraz (z A aj z B do C) |  
+
+**Ostatné:**  
+
+| Zápis | Význam |  
+|---|---|  
+| `subgraph x["Názov"]` … `end` | rámček okolo skupiny krokov |  
+| `%% poznámka` | komentár, nekreslí sa |  
+
+Všetky tvary v jednom diagrame:  
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    A["Obdĺžnik"] --> B("Zaoblený")
+    B --> C(["Štadión"])
+    C --> D[("Databáza")]
+    D --> E(("Kruh"))
+    E --> F{"Rozhodnutie"}
+    F --> G{{"Šesťuholník"}}
+    G --> H[/"Vstup"/]
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+flowchart LR
+    A["Obdĺžnik"] --> B("Zaoblený")
+    B --> C(["Štadión"])
+    C --> D[("Databáza")]
+    D --> E(("Kruh"))
+    E --> F{"Rozhodnutie"}
+    F --> G{{"Šesťuholník"}}
+    G --> H[/"Vstup"/]
+```
+
+Všetky druhy šípok v jednom diagrame:  
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    %% toto je komentár, nekreslí sa
+    A["A"] --> B["B"]
+    B --- C["C"]
+    C -.-> D["D"]
+    D ==> E["E"]
+    E -->|"áno"| F["F"]
+    F -- "nie" --> G["G"]
+    A & B --> H["H"]
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+flowchart LR
+    %% toto je komentár, nekreslí sa
+    A["A"] --> B["B"]
+    B --- C["C"]
+    C -.-> D["D"]
+    D ==> E["E"]
+    E -->|"áno"| F["F"]
+    F -- "nie" --> G["G"]
+    A & B --> H["H"]
+```
+
+### 3.2 Postupne pridávame: jeden diagram v piatich krokoch
 
 Nakreslíme, ako sa vo firme schvaľuje dovolenka. V každom kroku  
 pridáme jednu novú vec. Každý krok si prepíšte do mermaid.live  
 a pozrite sa, ako sa obrázok zmenil.  
 
-### Krok 1: dva kroky a šípka
+#### Krok 1: dva kroky a šípka
 
 Zápis (toto píšete):  
 
@@ -83,7 +210,7 @@ flowchart LR
   text v úvodzovkách vidí čitateľ.  
 - `-->` je šípka.  
 
-### Krok 2: celý postup
+#### Krok 2: celý postup
 
 Zápis (toto píšete):  
 
@@ -106,7 +233,7 @@ flowchart LR
 Nové: každý riadok pridá jednu šípku. Skratky (`A`, `B`, `C`, `D`)  
 spájajú obdĺžniky, text stačí napísať raz.  
 
-### Krok 3: rozhodnutie
+#### Krok 3: rozhodnutie
 
 Zápis (toto píšete):  
 
@@ -134,7 +261,7 @@ Nové:
   teda rozhodnutie.  
 - `-->|"áno"|` je šípka s popisom. Z rozhodnutia vedú dve cesty.  
 
-### Krok 4: viac rozhodnutí a slučka
+#### Krok 4: viac rozhodnutí a slučka
 
 Zápis (toto píšete):  
 
@@ -171,7 +298,7 @@ Nové:
 - Slučka má **koniec**: po treťom pokuse nasleduje osobný rozhovor.  
   Slučka bez konca je pre agenta návod na nekonečné opakovanie.  
 
-### Krok 5: kto čo robí
+#### Krok 5: kto čo robí
 
 Zápis (toto píšete):  
 
@@ -226,7 +353,7 @@ rozhoduje človek (vedúci).
 Slučku sme pre prehľadnosť vynechali. Jeden diagram má odpovedať na  
 jednu otázku, tu na otázku „kto čo robí“.  
 
-### Čo pridal každý krok
+#### Čo pridal každý krok
 
 | Krok | Nové | Na čo to je |  
 |---|---|---|  
@@ -295,15 +422,8 @@ Parse error on line 2:
 
 ## 5. Ďalšie typy diagramov
 
-Prvý riadok určuje typ diagramu. Každý typ odpovedá na inú otázku:  
-
-| Prvý riadok | Typ | Odpovedá na otázku |  
-|---|---|---|  
-| `flowchart` | vývojový diagram | Aké sú kroky a kde sa rozhoduje? |  
-| `sequenceDiagram` | postupnosť | Kto komu čo hovorí a v akom poradí? |  
-| `stateDiagram-v2` | stavy | V akom stave je vec a čo ju zmení? |  
-| `mindmap` | myšlienková mapa | Z čoho sa téma skladá? |  
-| `gantt` | plán v čase | Čo kedy robíme a ako dlho? |  
+Prehľad všetkých typov je v tabuľke v časti 1. Tu si ukážeme tie,  
+ktoré sa pri práci s agentmi hodia najviac.  
 
 ### 5.1 Postupnosť: rozhovor s agentom
 
@@ -507,6 +627,123 @@ gantt
 
 - Posuňte začiatok na 18. januára. Posunuli sa aj ďalšie úlohy?  
 - Pridajte úlohu „Školenie kolegov“ pred ostrú prevádzku.  
+
+### 5.5 Ďalšie jednoduché typy
+
+Tieto typy sa hodia skôr do prezentácií a správ. Zápis je krátky,  
+preto ich stačí poznať.  
+
+**Koláčový graf (`pie`):** podiely z celku. Za dvojbodkou je číslo,  
+Mermaid si percentá vypočíta sám.  
+
+Zápis (toto píšete):  
+
+```text
+pie title Čas agenta za týždeň
+    "Faktúry" : 40
+    "E-maily" : 35
+    "Prehľady" : 25
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+pie title Čas agenta za týždeň
+    "Faktúry" : 40
+    "E-maily" : 35
+    "Prehľady" : 25
+```
+
+**Časová os (`timeline`):** udalosti za sebou, bez presných dátumov.  
+
+Zápis (toto píšete):  
+
+```text
+timeline
+    title Kurz AI agenti
+    Blok 1 : Prvý prompt
+    Blok 2 : Automatizácie
+    Blok 3 : Agenti
+    Blok 4 : Vlastný agent
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+timeline
+    title Kurz AI agenti
+    Blok 1 : Prvý prompt
+    Blok 2 : Automatizácie
+    Blok 3 : Agenti
+    Blok 4 : Vlastný agent
+```
+
+**Cesta zákazníka (`journey`):** kroky a spokojnosť pri každom z nich.  
+Číslo 1 až 5 je spokojnosť (5 najlepšia), za ním je, kto krok robí.  
+
+Zápis (toto píšete):  
+
+```text
+journey
+    title Zákazník objednáva kávu
+    section Nákup
+      Nájde kávu: 5: Zákazník
+      Zaplatí: 3: Zákazník
+    section Doručenie
+      Čaká na balík: 2: Zákazník
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+journey
+    title Zákazník objednáva kávu
+    section Nákup
+      Nájde kávu: 5: Zákazník
+      Zaplatí: 3: Zákazník
+    section Doručenie
+      Čaká na balík: 2: Zákazník
+```
+
+**Štyri kvadranty (`quadrantChart`):** veci rozdelené podľa dvoch  
+hľadísk. Súradnice `[0.8, 0.8]` sú čísla od 0 do 1 (vodorovne,  
+zvislo). `quadrant-1` je vpravo hore, ďalšie idú proti smeru  
+hodinových ručičiek.  
+
+Zápis (toto píšete):  
+
+```text
+quadrantChart
+    title Úlohy pre agenta
+    x-axis Málo času --> Veľa času
+    y-axis Malý prínos --> Veľký prínos
+    quadrant-1 Zveriť agentovi
+    quadrant-2 Naplánovať
+    quadrant-3 Vynechať
+    quadrant-4 Robiť ručne
+    Faktúry: [0.8, 0.8]
+    E-maily: [0.6, 0.4]
+```
+
+Výsledok (takto sa nakreslí):  
+
+```mermaid
+quadrantChart
+    title Úlohy pre agenta
+    x-axis Málo času --> Veľa času
+    y-axis Malý prínos --> Veľký prínos
+    quadrant-1 Zveriť agentovi
+    quadrant-2 Naplánovať
+    quadrant-3 Vynechať
+    quadrant-4 Robiť ručne
+    Faktúry: [0.8, 0.8]
+    E-maily: [0.6, 0.4]
+```
+
+#### Vyskúšajte
+
+- V koláčovom grafe pridajte položku „Porady“ s hodnotou 10.  
+- Do kvadrantov pridajte vlastnú úlohu, napríklad „Zápisnice“.  
 
 ## 6. Diagram a agent v praxi
 
