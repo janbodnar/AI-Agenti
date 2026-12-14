@@ -1,7 +1,5 @@
 # Mermaid: diagramy pre začiatočníkov
 
-*Verzia 1.0 · stav k decembru 2026. Zjednodušená kapitola pre kurz  
-AI agenti. Nepotrebujete programovať ani nič inštalovať.*  
 
 ## 1. Čo je Mermaid
 
