@@ -1,5 +1,7 @@
 # Mermaid: diagramy pre začiatočníkov
 
+*Verzia 1.0 · stav k decembru 2026. Zjednodušená kapitola pre kurz  
+AI agenti. Nepotrebujete programovať ani nič inštalovať.*  
 
 ## 1. Čo je Mermaid
 
@@ -46,6 +48,13 @@ flowchart LR
 > **Tip:** Keď vám AI v chate pošle diagram ako text, skopírujte ho  
 > do mermaid.live. Tam ho uvidíte ako obrázok.  
 
+V tejto kapitole nájdete pri každom diagrame dve veci:  
+
+- **Zápis (toto píšete):** celý text diagramu. Ten skopírujete do  
+  mermaid.live alebo pošlete agentovi.  
+- **Výsledok (takto sa nakreslí):** ten istý text v bloku `mermaid`.  
+  Vo VS Code, na GitHube či v Obsidiane sa zobrazí ako obrázok.  
+
 ## 3. Postupne pridávame: jeden diagram v piatich krokoch
 
 Nakreslíme, ako sa vo firme schvaľuje dovolenka. V každom kroku  
@@ -53,6 +62,15 @@ pridáme jednu novú vec. Každý krok si prepíšte do mermaid.live
 a pozrite sa, ako sa obrázok zmenil.  
 
 ### Krok 1: dva kroky a šípka
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    A["Žiadosť o dovolenku"] --> B["Schválenie"]
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart LR
@@ -67,6 +85,17 @@ flowchart LR
 
 ### Krok 2: celý postup
 
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    A["Žiadosť o dovolenku"] --> B["Kontrola voľných dní"]
+    B --> C["Rozhodnutie vedúceho"]
+    C --> D["Zápis do kalendára"]
+```
+
+Výsledok (takto sa nakreslí):  
+
 ```mermaid
 flowchart LR
     A["Žiadosť o dovolenku"] --> B["Kontrola voľných dní"]
@@ -78,6 +107,18 @@ Nové: každý riadok pridá jednu šípku. Skratky (`A`, `B`, `C`, `D`)
 spájajú obdĺžniky, text stačí napísať raz.  
 
 ### Krok 3: rozhodnutie
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    A["Žiadosť o dovolenku"] --> B["Kontrola voľných dní"]
+    B --> C{"Vedúci schváli?"}
+    C -->|"áno"| D["Zápis do kalendára"]
+    C -->|"nie"| E["Správa zamestnancovi"]
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart LR
@@ -94,6 +135,21 @@ Nové:
 - `-->|"áno"|` je šípka s popisom. Z rozhodnutia vedú dve cesty.  
 
 ### Krok 4: viac rozhodnutí a slučka
+
+Zápis (toto píšete):  
+
+```text
+flowchart TD
+    A["Žiadosť o dovolenku"] --> B{"Dosť voľných dní?"}
+    B -->|"nie"| X["Správa: málo dní"]
+    B -->|"áno"| C{"Vedúci schváli?"}
+    C -->|"áno"| D["Zápis do kalendára"]
+    C -->|"nie"| E["Zamestnanec zmení termín"]
+    E -->|"najviac 2-krát"| C
+    E -->|"3. pokus"| F["Osobný rozhovor"]
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart TD
@@ -116,6 +172,31 @@ Nové:
   Slučka bez konca je pre agenta návod na nekonečné opakovanie.  
 
 ### Krok 5: kto čo robí
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    subgraph zam["Zamestnanec"]
+        A["Žiadosť o dovolenku"]
+    end
+    subgraph agent["Agent"]
+        B{"Dosť voľných dní?"}
+        X["Správa: málo dní"]
+        D["Zápis do kalendára"]
+        N["Správa: zamietnuté"]
+    end
+    subgraph ved["Vedúci"]
+        C{"Schváli?"}
+    end
+    A --> B
+    B -->|"nie"| X
+    B -->|"áno"| C
+    C -->|"áno"| D
+    C -->|"nie"| N
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart LR
@@ -191,7 +272,8 @@ Tri pravidlá, ktoré predídu väčšine chýb:
    `žiadosť`.  
 3. **Každý `subgraph` uzavrite slovom `end`.**  
 
-Keď chybu neviete opraviť, pošlite ju AI. Skopírujte celé hlásenie:  
+Keď chybu neviete opraviť, pošlite ju AI. Skopírujte celý diagram aj  
+celé hlásenie. Takto vyzerá prompt pre náš chybný diagram:  
 
 ```xml
 <uloha>
@@ -200,11 +282,14 @@ opravený diagram.
 </uloha>
 
 <diagram>
-(sem vložte text diagramu)
+flowchart LR
+    A[Návrh (verzia 2)] --> B["Kontrola"]
 </diagram>
 
 <chyba>
-(sem vložte celé chybové hlásenie)
+Parse error on line 2:
+...hart LR    A[Návrh (verzia 2)] --> B["K
+----------------------^
 </chyba>
 ```
 
@@ -224,6 +309,26 @@ Prvý riadok určuje typ diagramu. Každý typ odpovedá na inú otázku:
 
 Kto komu posiela správu a kto na koho čaká. Príklad: agent sčíta  
 faktúry, a keď niektorej chýba suma, opýta sa.  
+
+Zápis (toto píšete):  
+
+```text
+sequenceDiagram
+    actor Ja as Používateľ
+    participant Agent
+    participant Subory as Súbory
+    Ja->>Agent: Sčítaj faktúry za december
+    Agent->>Subory: Prečítaj priečinok faktury
+    Subory-->>Agent: 2 faktúry
+    alt niektorej faktúre chýba suma
+        Agent-->>Ja: Faktúra 002 nemá sumu, doplníte ju?
+    else všetky sumy sú
+        Agent->>Subory: Ulož prehľad do sucet.txt
+        Agent-->>Ja: Hotovo, spolu 1 336,40 EUR
+    end
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 sequenceDiagram
@@ -258,6 +363,26 @@ vedieť skôr, než agentovi niečo zveríte.
 
 V akom stave je objednávka a čo ju posunie ďalej.  
 
+Zápis (toto píšete):  
+
+```text
+stateDiagram-v2
+    state "Prijatá" as Prijata
+    state "Zaplatená" as Zaplatena
+    state "Odoslaná" as Odoslana
+    state "Doručená" as Dorucena
+    state "Zrušená" as Zrusena
+    [*] --> Prijata
+    Prijata --> Zaplatena: platba prišla
+    Prijata --> Zrusena: zákazník zrušil
+    Zaplatena --> Odoslana: balík odovzdaný kuriérovi
+    Odoslana --> Dorucena: zákazník prevzal
+    Dorucena --> [*]
+    Zrusena --> [*]
+```
+
+Výsledok (takto sa nakreslí):  
+
 ```mermaid
 stateDiagram-v2
     state "Prijatá" as Prijata
@@ -289,6 +414,24 @@ stateDiagram-v2
 Rozklad témy na časti. Mapa nemá šípky, vzťahy určuje **odsadenie**  
 (počet medzier na začiatku riadka).  
 
+Zápis (toto píšete):  
+
+```text
+mindmap
+  root((Vianočná akcia))
+    Ponuka
+      Darčekové balenia
+      Zľava 10 %
+    Propagácia
+      Facebook
+      Newsletter
+    Logistika
+      Zásoby kávy
+      Termín doručenia
+```
+
+Výsledok (takto sa nakreslí):  
+
 ```mermaid
 mindmap
   root((Vianočná akcia))
@@ -318,6 +461,25 @@ robí, z nej nevidno. Na to slúži vývojový diagram.
 ### 5.4 Plán v čase: zavedenie agenta
 
 Ganttov diagram ukazuje úlohy ako pruhy v kalendári.  
+
+Zápis (toto píšete):  
+
+```text
+gantt
+    title Zavedenie agenta v kancelárii
+    dateFormat YYYY-MM-DD
+    axisFormat %d.%m.
+    section Príprava
+    Výber úloh pre agenta :a1, 2027-01-11, 5d
+    Nastavenie oprávnení :a2, after a1, 3d
+    section Skúšobná prevádzka
+    Agent triedi faktúry :a3, after a2, 10d
+    Schválenie vedením :milestone, m1, after a3, 0d
+    section Ostrá prevádzka
+    Bežné používanie :a4, after m1, 20d
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 gantt
@@ -374,7 +536,22 @@ do prehľadu.
 </pravidla>
 ```
 
-Výsledok môže vyzerať takto:  
+Agent môže odpovedať napríklad takto.  
+
+Zápis (toto píšete):  
+
+```text
+flowchart TD
+    A["Prečítaj faktúru"] --> B{"Je v nej suma?"}
+    B -->|"nie"| Q["Opýtaj sa používateľa"]
+    B -->|"áno"| C{"Suma nad 1 000 EUR?"}
+    C -->|"áno"| V["Presuň do faktury/velke"]
+    C -->|"nie"| M["Presuň do faktury/male"]
+    V --> Z["Zapíš do prehľadu"]
+    M --> Z
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart TD
@@ -394,9 +571,9 @@ odhalí.
 
 ### 6.2 Diagram ako zadanie pre agenta
 
-Ten istý diagram môžete dať agentovi ako postup. Vyskúšajte to  
-v cvičnom priečinku z kapitoly o nastaveniach (úroveň 2, aby sa agent  
-pred presunom súborov pýtal):  
+Ten istý diagram môžete dať agentovi ako postup. Vložte ho do zadania  
+celý, ako text. Vyskúšajte to v cvičnom priečinku z kapitoly  
+o nastaveniach (úroveň 2, aby sa agent pred presunom súborov pýtal):  
 
 ```xml
 <uloha>
@@ -405,7 +582,14 @@ Pred každým presunom mi povedz, čo ideš urobiť.
 </uloha>
 
 <diagram>
-(sem vložte diagram z časti 6.1)
+flowchart TD
+    A["Prečítaj faktúru"] --> B{"Je v nej suma?"}
+    B -->|"nie"| Q["Opýtaj sa používateľa"]
+    B -->|"áno"| C{"Suma nad 1 000 EUR?"}
+    C -->|"áno"| V["Presuň do faktury/velke"]
+    C -->|"nie"| M["Presuň do faktury/male"]
+    V --> Z["Zapíš do prehľadu"]
+    M --> Z
 </diagram>
 ```
 
@@ -445,6 +629,20 @@ konajú.
 ### 6.4 Celý postup ako diagram
 
 Takto vyzerá práca s diagramom a agentom od začiatku do konca:  
+
+Zápis (toto píšete):  
+
+```text
+flowchart LR
+    O["Opíšete proces"] --> D["Agent napíše diagram"]
+    D --> L["Vložíte do mermaid.live"]
+    L -->|"chyba"| D
+    L -->|"vykreslí sa"| K["Skontrolujete obsah"]
+    K -->|"nesedí"| O
+    K -->|"sedí"| H["Hotový diagram"]
+```
+
+Výsledok (takto sa nakreslí):  
 
 ```mermaid
 flowchart LR
